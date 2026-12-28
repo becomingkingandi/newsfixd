@@ -1,58 +1,10 @@
 {
+  "buildCommand": "node site/build.mjs",
+  "outputDirectory": "dist",
+  "installCommand": "true",
+  "framework": null,
   "cleanUrls": true,
-  "trailingSlash": true,
-  "redirects": [
-    {
-      "source": "/home-feed.html",
-      "destination": "/",
-      "permanent": true
-    },
-    {
-      "source": "/home-feed",
-      "destination": "/",
-      "permanent": true
-    },
-    {
-      "source": "/tech-news.html",
-      "destination": "/tech/",
-      "permanent": true
-    },
-    {
-      "source": "/tech-news",
-      "destination": "/tech/",
-      "permanent": true
-    },
-    {
-      "source": "/article-view.html",
-      "destination": "/article/",
-      "permanent": true
-    },
-    {
-      "source": "/article-view",
-      "destination": "/article/",
-      "permanent": true
-    },
-    {
-      "source": "/search-results.html",
-      "destination": "/search/",
-      "permanent": true
-    },
-    {
-      "source": "/search-results",
-      "destination": "/search/",
-      "permanent": true
-    },
-    {
-      "source": "/ai",
-      "destination": "/tech/",
-      "permanent": true
-    },
-    {
-      "source": "/ai/",
-      "destination": "/tech/",
-      "permanent": true
-    }
-  ],
+  "trailingSlash": false,
   "headers": [
     {
       "source": "/(.*)",
@@ -70,15 +22,98 @@
           "value": "camera=(), microphone=(), geolocation=(self)"
         }
       ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/home-feed",
+      "destination": "/",
+      "permanent": false
     },
     {
-      "source": "/site.js",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate"
-        }
-      ]
+      "source": "/tech-news",
+      "destination": "/tech",
+      "permanent": false
+    },
+    {
+      "source": "/article-view",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/article",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/search-results",
+      "destination": "/search",
+      "permanent": false
+    },
+    {
+      "source": "/ai",
+      "destination": "/tech",
+      "permanent": false
+    },
+    {
+      "source": "/local",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/welcome",
+      "destination": "/newsletter",
+      "permanent": false
+    },
+    {
+      "source": "/business/ai-search-is-changing-how-business-news-gets-discovered",
+      "destination": "/business",
+      "permanent": false
+    },
+    {
+      "source": "/business/the-best-crm-pages-are-now-money-pages",
+      "destination": "/business",
+      "permanent": false
+    },
+    {
+      "source": "/business/what-readers-want-from-a-business-hub-in-2026",
+      "destination": "/business",
+      "permanent": false
+    },
+    {
+      "source": "/markets/build-a-rates-page-readers-come-back-to",
+      "destination": "/markets",
+      "permanent": false
+    },
+    {
+      "source": "/markets/crypto-headlines-need-better-internal-linking",
+      "destination": "/markets",
+      "permanent": false
+    },
+    {
+      "source": "/markets/why-market-explainers-outperform-hot-takes",
+      "destination": "/markets",
+      "permanent": false
+    },
+    {
+      "source": "/tech/how-to-turn-product-news-into-sponsor-inventory",
+      "destination": "/tech",
+      "permanent": false
+    },
+    {
+      "source": "/tech/tech-stories-should-point-to-the-next-useful-click",
+      "destination": "/tech",
+      "permanent": false
+    },
+    {
+      "source": "/tech/the-newsroom-funnel-is-the-product",
+      "destination": "/tech",
+      "permanent": false
+    },
+    {
+      "source": "/stories/maya-43k-ai-persona",
+      "destination": "/archive",
+      "permanent": false
     }
   ]
 }
