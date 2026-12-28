@@ -63,7 +63,7 @@ ${noindex ? '<meta name="robots" content="noindex,follow">\n' : ""}<meta propert
 <meta property="og:image" content="${SITE}/assets/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#F2EFE9">
-<link rel="icon" type="image/svg+xml" href="/assets/icon.svg">
+${front ? '<meta name="google-site-verification" content="XqNFbpKF0ro-5I5NJ045KmwPCF1f8qIVntUzHilLEX8">\n' : ""}<link rel="icon" type="image/svg+xml" href="/assets/icon.svg">
 <link rel="alternate" type="application/rss+xml" title="NewsFixd" href="/feed.xml">
 <link rel="preload" href="/assets/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/news.css">
