@@ -86,6 +86,10 @@ const line = (a) => `<p class="line">${a.date ? `<time datetime="${a.date}">${ni
 const kick = (a) => `<p class="kick"><a href="${SECTIONS[a.section] ? `/${a.section}/` : "/archive/"}">${SECTIONS[a.section] || "Money"}</a></p>`;
 const card = (a, size = "", pic = false) => `<article class="story ${size}">${pic ? `<a href="${a.url}" tabindex="-1" aria-hidden="true">${art(a)}</a>` : ""}${size === "tiny" ? "" : kick(a)}<h3><a href="${a.url}">${esc(a.title)}</a></h3>${size !== "tiny" && a.lede ? `<p class="deck">${esc(a.lede)}</p>` : ""}${line(a)}</article>`;
 
+// Every ad on the site comes from site/ads.json. Replace the house ads there, or return a network tag here.
+const ADS = JSON.parse(await fs.readFile(path.join(ROOT, "site/ads.json"), "utf8"));
+const ad = (seed) => { const x = ADS[[...seed].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7) % ADS.length]; return `<aside class="ad" aria-label="Advertisement"><span>Advertisement</span><a href="${x.url}" rel="sponsored noopener"><strong>${esc(x.head)}</strong><em>${esc(x.copy)}</em><b>${esc(x.cta)}</b></a><small>${esc(x.name)} and NewsFixd are both 3787 McCree companies.</small></aside>`; };
+
 const all = await readArticles();
 const news = all.filter((a) => a.date), archive = all.filter((a) => a.archive);
 nav = [...Object.keys(SECTIONS).filter((k) => news.some((a) => a.section === k)).map((k) => [SECTIONS[k], `/${k}/`]), ["Newsletter", "/newsletter/"], ["About", "/about"]];
@@ -101,7 +105,7 @@ for (const a of all) {
   await write(`${a.url.slice(1)}/index.html`, page({
     title: `${strip(a.title)} | NewsFixd`, desc: strip(a.desc || a.lede), url: a.url, type: "article", noindex: a.archive,
     ld: a.date ? { "@context": "https://schema.org", "@type": "NewsArticle", headline: a.title, ...(a.date.length === 10 ? { datePublished: a.date } : {}), description: a.lede, publisher: { "@type": "Organization", name: "NewsFixd", url: SITE }, mainEntityOfPage: SITE + a.url } : undefined,
-    body: `<article class="wrap read"><header>${kick(a)}<h1>${esc(a.title)}</h1><p class="lede">${esc(a.lede)}</p><p class="by">By <strong>NewsFixd staff</strong></p>${line(a)}</header>${a.archive ? "" : art(a, true)}<div class="text drop">${note}${a.items.map((i) => `<h2>${esc(i.h)}</h2>${i.p.map((p) => `<p>${p}</p>`).join("")}`).join("\n")}</div></article><section class="wrap strip"><h2>More to read</h2><div class="row">${more.map((m) => card(m)).join("")}</div></section>${signup("m-a")}`,
+    body: `<article class="wrap read"><header>${kick(a)}<h1>${esc(a.title)}</h1><p class="lede">${esc(a.lede)}</p><p class="by">By <strong>NewsFixd staff</strong></p>${line(a)}</header>${a.archive ? "" : art(a, true)}<div class="text drop">${note}${a.items.map((i, n) => `<h2>${esc(i.h)}</h2>${i.p.map((p) => `<p>${p}</p>`).join("")}${!a.archive && n === Math.min(1, a.items.length - 1) ? ad(a.url) : ""}`).join("\n")}</div></article><section class="wrap strip"><h2>More to read</h2><div class="row">${more.map((m) => card(m)).join("")}</div></section>${signup("m-a")}`,
   }));
 }
 // front page
@@ -114,6 +118,7 @@ await write("index.html", page({
 <div class="colA">${next.slice(0, 1).map((a) => card(a, "", true)).join("")}${next.slice(3, 5).map((a) => card(a)).join("")}</div>
 <article class="story main">${kick(lead)}<h2><a href="${lead.url}">${esc(lead.title)}</a></h2><p class="deck">${esc(lead.lede)}</p>${line(lead)}<a href="${lead.url}" tabindex="-1" aria-hidden="true">${art(lead, true)}</a><div class="open">${lead.items.slice(0, 2).map((i) => `<p>${i.p.join(" ")}</p>`).join("")}<p><a class="go" href="${lead.url}">Continue reading</a></p></div></article>
 <div class="colB">${next.slice(1, 2).map((a) => card(a, "", true)).join("")}<div class="box"><h2>Latest</h2><ol>${news.slice(0, 6).map((a) => `<li><a href="${a.url}">${esc(a.title)}</a>${line(a)}</li>`).join("")}</ol></div></div></div>
+<div class="wrap">${ad("home")}</div>
 ${Object.keys(SECTIONS).filter((s) => news.some((a) => a.section === s)).map((s) => { const mine = news.filter((a) => a.section === s), l = mine.length > 1 ? [...mine.filter((a) => a !== lead), ...mine.filter((a) => a === lead)] : mine; return `<section class="wrap strip desk"><h2><a href="/${s}/">${SECTIONS[s]}</a></h2><div class="row">${card(l[0], "wide", true)}${l.slice(1, 4).map((a) => card(a)).join("")}</div></section>`; }).join("")}${signup("m-h")}`,
 }));
 // sections
