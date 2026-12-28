@@ -142,3 +142,5 @@ await write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmln
 await write("feed.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>NewsFixd</title><link>${SITE}/</link><description>Clear explainers on world affairs, politics and science.</description>\n${news.slice(0, 30).map((a) => `<item><title>${esc(a.title)}</title><link>${SITE}${a.url}</link><guid>${SITE}${a.url}</guid><description>${esc(a.lede)}</description>${a.date.length === 10 ? `<pubDate>${new Date(a.date + "T12:00:00Z").toUTCString()}</pubDate>` : ""}</item>`).join("\n")}\n</channel></rss>\n`);
 await write("robots.txt", `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
 console.log(`Built ${news.length} stories and ${archive.length} archive pages. Lead: ${lead.title}`);
+// Proves to IndexNow that this site is ours. See .github/workflows/indexnow.yml.
+await write("f0cbba8a0baeb6bca87c480dc8666a56.txt", "f0cbba8a0baeb6bca87c480dc8666a56");
