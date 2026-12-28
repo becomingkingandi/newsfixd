@@ -88,7 +88,10 @@ const card = (a, size = "", pic = false) => `<article class="story ${size}">${pi
 
 // Every ad on the site comes from site/ads.json. Replace the house ads there, or return a network tag here.
 const ADS = JSON.parse(await fs.readFile(path.join(ROOT, "site/ads.json"), "utf8"));
-const ad = (seed) => { const x = ADS[[...seed].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7) % ADS.length]; return `<aside class="ad" aria-label="Advertisement"><span>Advertisement</span><a href="${x.url}" rel="sponsored noopener"><strong>${esc(x.head)}</strong><em>${esc(x.copy)}</em><b>${esc(x.cta)}</b></a><small>${esc(x.name)} and NewsFixd are both 3787 McCree companies.</small></aside>`; };
+const hashAd = (s) => [...s].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7);
+// slot 0 is the slim one at the top of a page, 1 is in the middle, 2 is at the end. One page never shows the same ad twice.
+const ad = (seed, slot = 1) => { const x = ADS[(hashAd(seed) + slot) % ADS.length]; return `<aside class="ad${slot ? "" : " slim"}" aria-label="Advertisement"><span>Advertisement</span><a href="${x.url}" rel="sponsored noopener"><strong>${esc(x.head)}</strong><em>${esc(x.copy)}</em><b>${esc(x.cta)}</b></a><small>${esc(x.name)} and NewsFixd are both 3787 McCree companies.</small></aside>`; };
+const topAd = (seed) => `<div class="wrap">${ad(seed, 0)}</div>`;
 
 const all = await readArticles();
 const news = all.filter((a) => a.date), archive = all.filter((a) => a.archive);
@@ -105,7 +108,7 @@ for (const a of all) {
   await write(`${a.url.slice(1)}/index.html`, page({
     title: `${strip(a.title)} | NewsFixd`, desc: strip(a.desc || a.lede), url: a.url, type: "article", noindex: a.archive,
     ld: a.date ? { "@context": "https://schema.org", "@type": "NewsArticle", headline: a.title, ...(a.date.length === 10 ? { datePublished: a.date } : {}), description: a.lede, publisher: { "@type": "Organization", name: "NewsFixd", url: SITE }, mainEntityOfPage: SITE + a.url } : undefined,
-    body: `<article class="wrap read"><header>${kick(a)}<h1>${esc(a.title)}</h1><p class="lede">${esc(a.lede)}</p><p class="by">By <strong>NewsFixd staff</strong></p>${line(a)}</header>${a.archive ? "" : art(a, true)}<div class="text drop">${note}${a.items.map((i, n) => `<h2>${esc(i.h)}</h2>${i.p.map((p) => `<p>${p}</p>`).join("")}${!a.archive && n === Math.min(1, a.items.length - 1) ? ad(a.url) : ""}`).join("\n")}</div></article><section class="wrap strip"><h2>More to read</h2><div class="row">${more.map((m) => card(m)).join("")}</div></section>${signup("m-a")}`,
+    body: `${a.archive ? "" : topAd(a.url)}<article class="wrap read"><header>${kick(a)}<h1>${esc(a.title)}</h1><p class="lede">${esc(a.lede)}</p><p class="by">By <strong>NewsFixd staff</strong></p>${line(a)}</header>${a.archive ? "" : art(a, true)}<div class="text drop">${note}${a.items.map((i, n) => `<h2>${esc(i.h)}</h2>${i.p.map((p) => `<p>${p}</p>`).join("")}${!a.archive && n === Math.min(1, a.items.length - 1) ? ad(a.url) : ""}`).join("\n")}${a.archive ? "" : ad(a.url, 2)}</div></article><section class="wrap strip"><h2>More to read</h2><div class="row">${more.map((m) => card(m)).join("")}</div></section>${signup("m-a")}`,
   }));
 }
 // front page
@@ -114,17 +117,17 @@ for (const a of news) if (!seen.has(a.section)) { seen.add(a.section); pick.push
 const rest = news.filter((a) => !pick.includes(a)), [lead, ...next] = [...pick, ...rest];
 await write("index.html", page({
   title: "NewsFixd: clear explainers on world affairs, politics and science", desc: "Plain-language explainers on global affairs, politics, science, technology and business.", url: "/", front: true,
-  body: `<div class="wrap front3">
+  body: `${topAd("home")}<div class="wrap front3">
 <div class="colA">${next.slice(0, 1).map((a) => card(a, "", true)).join("")}${next.slice(3, 5).map((a) => card(a)).join("")}</div>
 <article class="story main">${kick(lead)}<h2><a href="${lead.url}">${esc(lead.title)}</a></h2><p class="deck">${esc(lead.lede)}</p>${line(lead)}<a href="${lead.url}" tabindex="-1" aria-hidden="true">${art(lead, true)}</a><div class="open">${lead.items.slice(0, 2).map((i) => `<p>${i.p.join(" ")}</p>`).join("")}<p><a class="go" href="${lead.url}">Continue reading</a></p></div></article>
 <div class="colB">${next.slice(1, 2).map((a) => card(a, "", true)).join("")}<div class="box"><h2>Latest</h2><ol>${news.slice(0, 6).map((a) => `<li><a href="${a.url}">${esc(a.title)}</a>${line(a)}</li>`).join("")}</ol></div></div></div>
 <div class="wrap">${ad("home")}</div>
-${Object.keys(SECTIONS).filter((s) => news.some((a) => a.section === s)).map((s) => { const mine = news.filter((a) => a.section === s), l = mine.length > 1 ? [...mine.filter((a) => a !== lead), ...mine.filter((a) => a === lead)] : mine; return `<section class="wrap strip desk"><h2><a href="/${s}/">${SECTIONS[s]}</a></h2><div class="row">${card(l[0], "wide", true)}${l.slice(1, 4).map((a) => card(a)).join("")}</div></section>`; }).join("")}${signup("m-h")}`,
+${Object.keys(SECTIONS).filter((s) => news.some((a) => a.section === s)).map((s) => { const mine = news.filter((a) => a.section === s), l = mine.length > 1 ? [...mine.filter((a) => a !== lead), ...mine.filter((a) => a === lead)] : mine; return `<section class="wrap strip desk"><h2><a href="/${s}/">${SECTIONS[s]}</a></h2><div class="row">${card(l[0], "wide", true)}${l.slice(1, 4).map((a) => card(a)).join("")}</div></section>`; }).join("")}<div class="wrap">${ad("home", 2)}</div>${signup("m-h")}`,
 }));
 // sections
 for (const [s, name] of Object.entries(SECTIONS)) {
   const l = news.filter((a) => a.section === s);
-  await write(`${s}/index.html`, page({ title: `${name} | NewsFixd`, desc: `${name} explainers from NewsFixd.`, url: `/${s}/`, body: `<div class="wrap list"><h1>${name}</h1>${l.length ? `<div class="row grid">${l.map((a, i) => card(a, "", i < 1)).join("")}</div>` : `<p class="lede">No new ${name.toLowerCase()} stories yet. Here is the latest from the other desks.</p><div class="row grid">${news.slice(0, 6).map((a) => card(a)).join("")}</div>`}${archive.some((a) => a.section === s) ? `<p class="lede small">Looking for an older piece? It is in the <a href="/archive/">archive</a>.</p>` : ""}</div>${signup("m-s")}` }));
+  await write(`${s}/index.html`, page({ title: `${name} | NewsFixd`, desc: `${name} explainers from NewsFixd.`, url: `/${s}/`, body: `${topAd(s)}<div class="wrap list"><h1>${name}</h1>${l.length ? `<div class="row grid">${l.map((a, i) => card(a, "", i < 1)).join("")}</div>` : `<p class="lede">No new ${name.toLowerCase()} stories yet. Here is the latest from the other desks.</p><div class="row grid">${news.slice(0, 6).map((a) => card(a)).join("")}</div>`}${archive.some((a) => a.section === s) ? `<p class="lede small">Looking for an older piece? It is in the <a href="/archive/">archive</a>.</p>` : ""}${ad(s)}</div>${signup("m-s")}` }));
 }
 await write("archive/index.html", page({ title: "Archive | NewsFixd", desc: "Older NewsFixd articles that have not been fact-checked.", url: "/archive/", noindex: true, body: `<div class="wrap list"><h1>Archive</h1><p class="lede">Older money articles. They have not been fact-checked, the incomes in them are examples, and none of them is tax advice.</p><ul class="plain">${archive.map((a) => `<li><a href="${a.url}">${esc(a.title)}</a></li>`).join("")}</ul></div>` }));
 await write("search/index.html", page({ title: "Search | NewsFixd", desc: "Search NewsFixd stories.", url: "/search/", noindex: true, body: `<div class="wrap list"><h1>Search</h1><label for="q" class="big-label">What are you looking for?</label><input id="q" type="search" data-search autocomplete="off"><p id="count" role="status"></p><div class="row grid">${news.map((a) => card(a).replace('<article class="', `<article data-find="${esc((a.title + " " + a.lede + " " + SECTIONS[a.section]).toLowerCase())}" class="`)).join("")}</div></div>` }));
